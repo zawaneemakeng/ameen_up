@@ -9,11 +9,23 @@ class HomeMenuButton extends StatelessWidget {
   final String label;
   final VoidCallback onTap;
 
+  /// สีวงกลมรองไอคอน — หน้า Home ใช้ขาว; บนพื้นขาวส่งสีอื่นเข้ามา ไม่งั้นวงกลมกลืนหาย
+  final Color backgroundColor;
+
+  /// ขนาดวงกลม — หน้า Home 62; จุดอื่นย่อได้ (ไอคอนย่อตามสัดส่วน)
+  final double circleSize;
+
+  /// สูงคงที่ให้แถวเมนูหน้า Home เรียงตรงกัน; null = สูงตามเนื้อหา
+  final double? height;
+
   const HomeMenuButton({
     super.key,
     required this.icon,
     required this.label,
     required this.onTap,
+    this.backgroundColor = AppColors.white,
+    this.circleSize = 62,
+    this.height = 110,
   });
 
   @override
@@ -22,20 +34,25 @@ class HomeMenuButton extends StatelessWidget {
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: SizedBox(
-        height: 110,
+        height: height,
         child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              width: 62,
-              height: 62,
+              width: circleSize,
+              height: circleSize,
               decoration: BoxDecoration(
-                color: AppColors.white,
-                borderRadius: BorderRadius.circular(30),
+                color: backgroundColor,
+                borderRadius: BorderRadius.circular(circleSize / 2),
               ),
               alignment: Alignment.center,
-              child: HugeIcon(icon: icon, size: 30, color: AppColors.primary),
+              child: HugeIcon(
+                icon: icon,
+                size: circleSize * 0.48,
+                color: AppColors.primary,
+              ),
             ),
-            const Gap(8),
+            Gap(circleSize < 62 ? 6 : 8),
             Text(
               label,
               textAlign: TextAlign.center,

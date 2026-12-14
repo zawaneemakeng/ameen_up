@@ -52,111 +52,114 @@ class _NotificationSettingView extends StatelessWidget {
               ),
             ),
 
-            NotificationSettingLoaded(:final setting, :final isSaving) => AppRefresh(
-              onRefresh: () => context.read<NotificationSettingCubit>().load(),
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-                children: [
-                  _Card(
-                    children: [
-                      _SwitchItem(
-                        icon: Icons.notifications_active_outlined,
-                        title: 'เปิดการแจ้งเตือน',
-                        subtitle:
-                            'ปิดแล้วจะไม่มีการแจ้งเตือนเด้งบนเครื่อง '
-                            'แต่ยังดูย้อนหลังได้ในกล่องแจ้งเตือน',
-                        value: setting.pushEnabled,
-                        enabled: !isSaving,
-                        onChanged: (v) => context
-                            .read<NotificationSettingCubit>()
-                            .setPushEnabled(v),
-                      ),
-                    ],
-                  ),
-
-                  const Gap(20),
-                  Padding(
-                    padding: const EdgeInsets.only(left: 4, bottom: 8),
-                    child: Text(
-                      'ประเภทการแจ้งเตือน',
-                      style: AppTextStyles.s12.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                  ),
-
-                  // ปิดสวิตช์รวมแล้ว สวิตช์ย่อยจะกดไม่ได้ แต่ยังเห็นค่าที่ตั้งไว้เดิม
-                  _Card(
-                    children: [
-                      _SwitchItem(
-                        icon: Icons.campaign_outlined,
-                        title: 'ข่าวสารและประกาศ',
-                        subtitle: 'ข่าวสาร ประกาศ และกิจกรรมจากสหกรณ์',
-                        value: setting.newsEnabled,
-                        enabled: setting.pushEnabled && !isSaving,
-                        onChanged: (v) => context
-                            .read<NotificationSettingCubit>()
-                            .setNewsEnabled(v),
-                      ),
-                      const _ItemDivider(),
-                      _SwitchItem(
-                        icon: Icons.account_balance_wallet_outlined,
-                        title: 'ความเคลื่อนไหวบัญชี',
-                        subtitle: 'บัญชีเงินฝาก ทุนเรือนหุ้น และสินเชื่อ',
-                        value: setting.accountEnabled,
-                        enabled: setting.pushEnabled && !isSaving,
-                        onChanged: (v) => context
-                            .read<NotificationSettingCubit>()
-                            .setAccountEnabled(v),
-                      ),
-                      const _ItemDivider(),
-                      _SwitchItem(
-                        icon: Icons.assignment_turned_in_outlined,
-                        title: 'ข้อตกลงและนโยบาย',
-                        subtitle: 'เมื่อมีการปรับปรุงข้อตกลงและนโยบายฉบับใหม่',
-                        value: setting.termsEnabled,
-                        enabled: setting.pushEnabled && !isSaving,
-                        onChanged: (v) => context
-                            .read<NotificationSettingCubit>()
-                            .setTermsEnabled(v),
-                      ),
-                    ],
-                  ),
-
-                  const Gap(16),
-                  Container(
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: AppColors.white,
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: AppColors.border),
-                    ),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+            NotificationSettingLoaded(:final setting, :final isSaving) =>
+              AppRefresh(
+                onRefresh: () =>
+                    context.read<NotificationSettingCubit>().load(),
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+                  children: [
+                    _Card(
                       children: [
-                        const Icon(
-                          Icons.lock_outline_rounded,
-                          size: 18,
-                          color: AppColors.primary,
-                        ),
-                        const Gap(10),
-                        Expanded(
-                          child: Text(
-                            'การแจ้งเตือนด้านความปลอดภัย เช่น การเปลี่ยนรหัส PIN '
-                            'จะถูกส่งเสมอเพื่อความปลอดภัยของบัญชี ไม่สามารถปิดได้',
-                            style: AppTextStyles.s12.copyWith(
-                              color: AppColors.textSecondary,
-                              height: 1.5,
-                            ),
-                          ),
+                        _SwitchItem(
+                          icon: Icons.notifications_active_outlined,
+                          title: 'เปิดการแจ้งเตือน',
+                          subtitle:
+                              'ปิดแล้วจะไม่มีการแจ้งเตือนเด้งบนเครื่อง '
+                              'แต่ยังดูย้อนหลังได้ในกล่องแจ้งเตือน',
+                          value: setting.pushEnabled,
+                          enabled: !isSaving,
+                          onChanged: (v) => context
+                              .read<NotificationSettingCubit>()
+                              .setPushEnabled(v),
                         ),
                       ],
                     ),
-                  ),
-                ],
+
+                    const Gap(20),
+                    Padding(
+                      padding: const EdgeInsets.only(left: 4, bottom: 8),
+                      child: Text(
+                        'ประเภทการแจ้งเตือน',
+                        style: AppTextStyles.s12.copyWith(
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ),
+
+                    // ปิดสวิตช์รวมแล้ว สวิตช์ย่อยจะกดไม่ได้ แต่ยังเห็นค่าที่ตั้งไว้เดิม
+                    _Card(
+                      children: [
+                        _SwitchItem(
+                          icon: Icons.campaign_outlined,
+                          title: 'ข่าวสารและประกาศ',
+                          subtitle: 'ข่าวสาร ประกาศ และกิจกรรมจากสหกรณ์',
+                          value: setting.newsEnabled,
+                          enabled: setting.pushEnabled && !isSaving,
+                          onChanged: (v) => context
+                              .read<NotificationSettingCubit>()
+                              .setNewsEnabled(v),
+                        ),
+                        const _ItemDivider(),
+                        _SwitchItem(
+                          icon: Icons.account_balance_wallet_outlined,
+                          title: 'ความเคลื่อนไหวบัญชี',
+                          subtitle: 'บัญชีเงินฝาก ทุนเรือนหุ้น และสินเชื่อ',
+                          value: setting.accountEnabled,
+                          enabled: setting.pushEnabled && !isSaving,
+                          onChanged: (v) => context
+                              .read<NotificationSettingCubit>()
+                              .setAccountEnabled(v),
+                        ),
+                        const _ItemDivider(),
+                        _SwitchItem(
+                          icon: Icons.assignment_turned_in_outlined,
+                          title: 'ข้อตกลงและนโยบาย',
+                          subtitle:
+                              'เมื่อมีการปรับปรุงข้อตกลงและนโยบายฉบับใหม่',
+                          value: setting.termsEnabled,
+                          enabled: setting.pushEnabled && !isSaving,
+                          onChanged: (v) => context
+                              .read<NotificationSettingCubit>()
+                              .setTermsEnabled(v),
+                        ),
+                      ],
+                    ),
+
+                    const Gap(16),
+                    Container(
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: AppColors.white,
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: AppColors.border),
+                      ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Icon(
+                            Icons.lock_outline_rounded,
+                            size: 18,
+                            color: AppColors.primary,
+                          ),
+                          const Gap(10),
+                          Expanded(
+                            child: Text(
+                              'การแจ้งเตือนด้านความปลอดภัย เช่น การเปลี่ยนPIN '
+                              'จะถูกส่งเสมอเพื่อความปลอดภัยของบัญชี ไม่สามารถปิดได้',
+                              style: AppTextStyles.s12.copyWith(
+                                color: AppColors.textSecondary,
+                                height: 1.5,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
           };
         },
       ),

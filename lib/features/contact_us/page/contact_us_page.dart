@@ -1,92 +1,71 @@
-import 'package:ameenx/core/di/injection.dart';
 import 'package:ameenx/core/theme/app_colors.dart';
 import 'package:ameenx/core/theme/app_text_styles.dart';
-import 'package:ameenx/data/models/branch_models.dart';
-import 'package:ameenx/features/contact_us/cubit/branch_cubit.dart';
-import 'package:ameenx/widget/app_refresh.dart';
 import 'package:ameenx/widget/app_snackbar.dart';
-import 'package:ameenx/widget/skeleton/contact_us_skeleton.dart';
-import 'package:ameenx/widget/error_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:url_launcher/url_launcher.dart';
+
+/// ข้อมูลติดต่อสหกรณ์ — fix ไว้ในแอป ไม่ดึงจาก API (branch/list)
+/// ⚠️ เปลี่ยนที่อยู่/เบอร์ แก้ที่นี่ที่เดียว
+class _CoopContact {
+  static const name = 'สหกรณ์ อัล-อามีนสตูล จำกัด';
+  static const address =
+      'เลขที่ 180 หมู่ 5 ตำบลควนโดน อำเภอควนโดน จังหวัดสตูล 91160';
+
+  /// ข้อความค้นหาใน Google Maps — ใช้ตามพิกัดที่สหกรณ์ให้มา (ต่างจากเลขที่บ้าน)
+  static const mapQuery = '406 ต.ควนโดน อ.ควนโดน สตูล 91160';
+  static const phones = ['080-890-9565', '086-956-1226'];
+}
 
 class ContactUsPage extends StatelessWidget {
   const ContactUsPage({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) => getIt<BranchCubit>()..load(),
-      child: Scaffold(
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      appBar: AppBar(
         backgroundColor: AppColors.background,
-        appBar: AppBar(
-          backgroundColor: AppColors.background,
-          elevation: 0,
-          centerTitle: true,
-          title: const Text('ติดต่อเรา'),
-        ),
-        body: BlocBuilder<BranchCubit, BranchState>(
-          builder: (context, state) {
-            return switch (state) {
-              BranchInitial() || BranchLoading() => const ContactUsSkeleton(),
-              BranchLoaded(:final items) => AppRefresh(
-                onRefresh: () => context.read<BranchCubit>().load(),
-                child: items.isEmpty
-                    ? const AppRefreshFill(child: _EmptyView())
-                    : _BranchListView(items),
-              ),
-              BranchFailure(:final message) => AppRefresh(
-                onRefresh: () => context.read<BranchCubit>().load(),
-                child: AppRefreshFill(
-                  child: ErrorView(
-                    padding: const EdgeInsets.all(24),
-                    message: message,
-                    onRetry: () => context.read<BranchCubit>().load(),
-                  ),
-                ),
-              ),
-            };
-          },
-        ),
+        elevation: 0,
+        centerTitle: true,
+        title: const Text('ติดต่อเรา'),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: const [_ContactCard(), SizedBox(height: 14), _SocialCard()],
       ),
     );
   }
 }
 
-class _BranchListView extends StatelessWidget {
-  final List<BranchItem> items;
-  const _BranchListView(this.items);
-
-  @override
-  Widget build(BuildContext context) {
-    return ListView.separated(
-      padding: const EdgeInsets.all(16),
-      // +1 = การ์ดช่องทางออนไลน์ท้ายสุด (ไม่ได้มาจาก API เป็นค่าคงที่ในแอป)
-      itemCount: items.length + 1,
-      separatorBuilder: (_, _) => const SizedBox(height: 14),
-      itemBuilder: (context, index) => index < items.length
-          ? _BranchCard(items[index])
-          : const _SocialCard(),
-    );
-  }
-}
-
-/// การ์ดข้อมูลสาขา — เน้นที่อยู่กับช่องทางติดต่อ (โทร/แฟกซ์) เท่านั้น
-class _BranchCard extends StatelessWidget {
-  final BranchItem branch;
-  const _BranchCard(this.branch);
+/// การ์ดข้อมูลสหกรณ์ — ที่อยู่ (แตะเปิดแผนที่) + เบอร์โทร (แตะโทร / คัดลอก)
+class _ContactCard extends StatelessWidget {
+  const _ContactCard();
 
   /// เปิดแอปโทรศัพท์พร้อมเบอร์ — ผู้ใช้ยังต้องกดโทรเองอีกที (พฤติกรรมของ tel:)
   Future<void> _call(BuildContext context, String phone) async {
-    // ตัดทุกอย่างที่ไม่ใช่ตัวเลขออก — ในฐานมีขีด/ช่องว่างปนมา tel: จะไม่รู้จัก
+    // ตัดขีดออก — tel: ไม่รู้จักขีด/ช่องว่าง
     final digits = phone.replaceAll(RegExp(r'[^0-9+]'), '');
     final launched = await launchUrl(Uri(scheme: 'tel', path: digits));
     if (!launched && context.mounted) {
       showAppSnackBar(
         context,
         message: 'เปิดแอปโทรศัพท์ไม่ได้ กรุณาคัดลอกเบอร์แทน',
+        type: AppSnackBarType.error,
+      );
+    }
+  }
+
+  Future<void> _openMap(BuildContext context) async {
+    final uri = Uri.https('www.google.com', '/maps/search/', {
+      'api': '1',
+      'query': _CoopContact.mapQuery,
+    });
+    final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    if (!launched && context.mounted) {
+      showAppSnackBar(
+        context,
+        message: 'เปิดแผนที่ไม่สำเร็จ',
         type: AppSnackBarType.error,
       );
     }
@@ -122,13 +101,18 @@ class _BranchCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Image.asset('assets/logo/logo.png', width: 42, height: 42),
-
+              ClipOval(
+                child: Image.asset(
+                  'assets/logo/logo.png',
+                  width: 42,
+                  height: 42,
+                  fit: BoxFit.cover,
+                ),
+              ),
+              const SizedBox(width: 12),
               Expanded(
                 child: Text(
-                  (branch.brName == null || branch.brName!.isEmpty)
-                      ? 'สาขา ${branch.brNo}'
-                      : branch.brName!,
+                  _CoopContact.name,
                   style: AppTextStyles.s16.copyWith(
                     fontWeight: FontWeight.w600,
                     color: AppColors.textPrimary,
@@ -141,29 +125,36 @@ class _BranchCard extends StatelessWidget {
           const Divider(height: 0.6, color: AppColors.divider),
           const SizedBox(height: 14),
 
-          _InfoRow(icon: Icons.location_on_outlined, text: branch.fullAddress),
+          _InfoRow(
+            icon: Icons.location_on_outlined,
+            text: _CoopContact.address,
+            trailing: _CopyButton(
+              onTap: () => _copy(context, 'ที่อยู่', _CoopContact.address),
+            ),
+          ),
+          const SizedBox(height: 10),
+          _InfoRow(
+            icon: Icons.map_outlined,
+            text: 'ดูแผนที่',
+            onTap: () => _openMap(context),
+            highlight: true,
+            trailing: const Icon(
+              Icons.open_in_new_rounded,
+              size: 16,
+              color: Colors.grey,
+            ),
+          ),
 
-          if (branch.brTelno != null && branch.brTelno!.isNotEmpty) ...[
+          for (final phone in _CoopContact.phones) ...[
             const SizedBox(height: 10),
             _InfoRow(
               icon: Icons.call_outlined,
-              text: branch.brTelno!,
-              // แตะที่เบอร์ = โทรออก ส่วนปุ่มขวายังคัดลอกได้เหมือนเดิม
-              onTap: () => _call(context, branch.brTelno!),
+              text: phone,
+              // แตะที่เบอร์ = โทรออก ส่วนปุ่มขวาคัดลอก
+              onTap: () => _call(context, phone),
               highlight: true,
               trailing: _CopyButton(
-                onTap: () => _copy(context, 'เบอร์โทร', branch.brTelno!),
-              ),
-            ),
-          ],
-
-          if (branch.brFaxno != null && branch.brFaxno!.isNotEmpty) ...[
-            const SizedBox(height: 10),
-            _InfoRow(
-              icon: Icons.call_outlined,
-              text: branch.brFaxno!,
-              trailing: _CopyButton(
-                onTap: () => _copy(context, 'เบอร์แฟกซ์', branch.brFaxno!),
+                onTap: () => _copy(context, 'เบอร์โทร', phone),
               ),
             ),
           ],
@@ -252,12 +243,9 @@ class _CopyButton extends StatelessWidget {
 class _SocialCard extends StatelessWidget {
   const _SocialCard();
 
+  // เพจสหกรณ์ อัล-อามีนสตูล จำกัด (ตัด query ติดตามของ Facebook ออกแล้ว)
   static const _facebookUrl =
-      'https://www.facebook.com/p/'
-      '%E0%B8%AA%E0%B8%AB%E0%B8%81%E0%B8%A3%E0%B8%93%E0%B9%8C'
-      '%E0%B8%AD%E0%B8%AD%E0%B8%A1%E0%B8%97%E0%B8%A3%E0%B8%B1%E0%B8%9E%E0%B8%A2%E0%B9%8C'
-      '-%E0%B8%AD%E0%B8%B1%E0%B8%A5-%E0%B8%AD%E0%B8%B0%E0%B8%A1%E0%B8%B5%E0%B8%99'
-      '-%E0%B8%88%E0%B8%B3%E0%B8%81%E0%B8%B1%E0%B8%94-100003924552294/';
+      'https://www.facebook.com/shkrn.xal.xa.min.stul.cakad/';
 
   Future<void> _open(BuildContext context) async {
     // externalApplication = ให้แอป Facebook เปิดถ้าติดตั้งไว้ ไม่งั้นตกไปที่เบราว์เซอร์
@@ -298,7 +286,7 @@ class _SocialCard extends StatelessWidget {
           const SizedBox(height: 14),
           _InfoRow(
             icon: Icons.facebook,
-            text: 'สหกรณ์ออมทรัพย์ อัล-อะมีน จำกัด',
+            text: 'สหกรณ์ อัล-อามีนสตูล จำกัด',
             onTap: () => _open(context),
             highlight: true,
             trailing: const Icon(
@@ -310,14 +298,5 @@ class _SocialCard extends StatelessWidget {
         ],
       ),
     );
-  }
-}
-
-class _EmptyView extends StatelessWidget {
-  const _EmptyView();
-
-  @override
-  Widget build(BuildContext context) {
-    return const Center(child: Text('ไม่พบข้อมูลสาขา'));
   }
 }

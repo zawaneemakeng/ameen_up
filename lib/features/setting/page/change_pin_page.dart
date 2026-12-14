@@ -58,17 +58,14 @@ class _ChangePinViewState extends State<_ChangePinView> {
   };
 
   (String, String) get _titleSubtitle => switch (_step) {
-    _ChangePinStep.enterOld => (
-      'ใส่ PIN เดิม',
-      'กรอกรหัส PIN 6 หลักปัจจุบันของคุณ',
-    ),
+    _ChangePinStep.enterOld => ('ใส่ PIN เดิม', 'กรอกPIN 6 หลักปัจจุบันของคุณ'),
     _ChangePinStep.enterNew => (
       'ตั้ง PIN ใหม่',
-      'กรอกรหัส PIN 6 หลักใหม่ที่ต้องการใช้',
+      'กรอกPIN 6 หลักใหม่ที่ต้องการใช้',
     ),
     _ChangePinStep.confirmNew => (
       'ยืนยัน PIN ใหม่',
-      'กรอกรหัส PIN 6 หลักใหม่อีกครั้ง',
+      'กรอกPIN 6 หลักใหม่อีกครั้ง',
     ),
   };
 

@@ -141,7 +141,7 @@ class _ForgotPinMemberIdViewState extends State<_ForgotPinMemberIdView> {
           return LoadingOverlay(
             isLoading: isLoading,
             child: Scaffold(
-              appBar: AppBar(title: const Text('ลืมรหัส PIN')),
+              appBar: AppBar(title: const Text('ลืม PIN')),
               body: SafeArea(
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.all(24),
@@ -150,7 +150,7 @@ class _ForgotPinMemberIdViewState extends State<_ForgotPinMemberIdView> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        // ลืมรหัส PIN มีทั้งหมด 3 ขั้น หน้านี้เป็นขั้นที่ 2 (idcard เสร็จแล้ว, ตอนนี้ memberId, ต่อไป photo)
+                        // ลืม PIN มีทั้งหมด 3 ขั้น หน้านี้เป็นขั้นที่ 2 (idcard เสร็จแล้ว, ตอนนี้ memberId, ต่อไป photo)
                         StepProgressIndicator(
                           steps: [
                             StepItem(status: StepStatus.completed),

@@ -1,5 +1,4 @@
 import 'package:ameenx/core/router/app_routes.dart';
-import 'package:ameenx/core/router/step_up_navigation.dart';
 import 'package:ameenx/core/theme/app_colors.dart';
 import 'package:ameenx/core/theme/app_text_styles.dart';
 import 'package:flutter/material.dart';
@@ -31,14 +30,6 @@ class MoreServicesPage extends StatelessWidget {
                   // รายการแนะนำเป็น endpoint public ไม่ต้อง step-up
                   // (ต่างจากเมนู 'สินเชื่อ' ที่เป็นสัญญาของตัวเอง)
                   onTap: () => context.push(AppRoutes.loanPromotion),
-                ),
-                const _ItemDivider(),
-
-                _ServiceItem(
-                  icon: HugeIcons.strokeRoundedBitcoinGraph,
-                  title: 'รวมค่าใช้จ่าย',
-                  onTap: () =>
-                      stepUpNavigation(context, AppRoutes.yearlySummary),
                 ),
                 const _ItemDivider(),
 

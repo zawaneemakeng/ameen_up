@@ -304,11 +304,16 @@ class _AccountCard extends StatelessWidget {
                     vertical: 6,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    // เขียวไล่สีเดียวกับปุ่มโอนเงิน/ชำระเงินหน้า Home
+                    gradient: const LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [AppColors.primary, Color(0xFF5BBF4A)],
+                    ),
                     borderRadius: BorderRadius.circular(18),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.04),
+                        color: AppColors.primary.withValues(alpha: 0.25),
                         blurRadius: 12,
                         offset: const Offset(0, 4),
                       ),
@@ -320,14 +325,13 @@ class _AccountCard extends StatelessWidget {
                       heightFactor: 0.9,
                       child: Container(
                         decoration: BoxDecoration(
-                          color: AppColors.white,
                           borderRadius: BorderRadius.circular(18),
                         ),
                         child: Stack(
                           children: [
                             IgnorePointer(
                               child: Image.asset(
-                                'assets/logo/logo_tran.png',
+                                'assets/logo/logo_re.png',
                                 fit: BoxFit.cover,
                               ),
                             ),
@@ -340,7 +344,7 @@ class _AccountCard extends StatelessWidget {
                                   Text(
                                     'บัญชี${account.accTypeDesc ?? account.accType}',
                                     style: AppTextStyles.s12.copyWith(
-                                      color: AppColors.textSecondary,
+                                      color: AppColors.white,
                                       fontWeight: FontWeight.w500,
                                     ),
                                   ),
@@ -357,7 +361,7 @@ class _AccountCard extends StatelessWidget {
                                   child: HugeIcon(
                                     icon: HugeIcons.strokeRoundedQrCode,
                                     size: 18,
-                                    color: AppColors.textSecondary,
+                                    color: AppColors.white,
                                   ),
                                 ),
                               ),

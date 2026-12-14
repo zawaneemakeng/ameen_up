@@ -21,7 +21,7 @@ void main() {
             lpdInte: 800,
             lcontBalAmount: 95000,
             brNo: '001',
-            brName: 'สหกรณ์ออมทรัพย์ อัล-อะมีน จำกัด',
+            brName: 'สหกรณ์ อัล-อามีนสตูล จำกัด',
           ),
           lcontId: 'ฉ.000054/2015',
           memberName: 'อัลอามีน ณ นคร',

@@ -4,23 +4,59 @@ import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:hugeicons/hugeicons.dart';
 
+/// ธนาคารปลายทาง
+///
+/// [logo] = ไฟล์รูปในแอป วางไว้ที่ assets/banks/ ตามชื่อด้านล่าง (เช่น assets/banks/kbank.png)
+/// ถ้ายังไม่มีไฟล์ จะแสดงวงกลมสีประจำธนาคาร + ตัวย่อแทน
+class _Bank {
+  final String shortName;
+  final Color color;
+  final Color textColor;
+  final String? logo;
+
+  const _Bank(
+    this.shortName,
+    this.color, {
+    this.textColor = Colors.white,
+    this.logo,
+  });
+}
+
+// โลโก้แบบมีพื้นเขียวเต็มกรอบ — ใช้เต็มวงกลมเหมือนไอคอนธนาคารอื่น
+const _ameen = _Bank('AM', AppColors.logoGreen, logo: 'assets/logo/logo.png');
+const _kbank = _Bank('K', Color(0xFF138F2D), logo: 'assets/banks/kbank.png');
+const _scb = _Bank('SCB', Color(0xFF4E2E7F), logo: 'assets/banks/scb.png');
+const _bbl = _Bank('BBL', Color(0xFF1E4598), logo: 'assets/banks/bbl.png');
+const _ktb = _Bank('KTB', Color(0xFF1BA5E1), logo: 'assets/banks/ktb.png');
+const _bay = _Bank(
+  'BAY',
+  Color(0xFFFEC43B),
+  textColor: Color(0xFF5A4300),
+  logo: 'assets/banks/bay.png',
+);
+const _ttb = _Bank('ttb', Color(0xFF0B2E6B), logo: 'assets/banks/ttb.png');
+const _gsb = _Bank('GSB', Color(0xFFEB198D), logo: 'assets/banks/gsb.png');
+
 /// รายการโปรด (บัญชีผู้รับโปรด) — ตอนนี้เป็น mock UI สำหรับนำเสนอลูกค้า
-/// TODO: ต่อ API จริงเมื่อ backend พร้อม (รูปจาก randomuser.me เป็นรูปฟรีใช้ชั่วคราว)
+/// TODO: ต่อ API จริงเมื่อ backend พร้อม (ใช้รหัสธนาคารจาก API เลือก [_Bank])
 class _FavoritePayee {
   final String name;
-  final String photoUrl;
-  const _FavoritePayee(this.name, this.photoUrl);
+  final _Bank bank;
+  const _FavoritePayee(this.name, this.bank);
 }
 
 const _mockPayees = <_FavoritePayee>[
-  _FavoritePayee('สมชาย', 'https://randomuser.me/api/portraits/men/32.jpg'),
-  _FavoritePayee('สมหญิง', 'https://randomuser.me/api/portraits/women/44.jpg'),
-  _FavoritePayee('มานะ', 'https://randomuser.me/api/portraits/men/75.jpg'),
-  _FavoritePayee('วิไล', 'https://randomuser.me/api/portraits/women/68.jpg'),
-  _FavoritePayee('ประเสริฐ', 'https://randomuser.me/api/portraits/men/12.jpg'),
+  _FavoritePayee('สมชาย', _ameen),
+  _FavoritePayee('สมหญิง', _kbank),
+  _FavoritePayee('มานะ', _scb),
+  _FavoritePayee('วิไล', _bbl),
+  _FavoritePayee('ประเสริฐ', _ktb),
+  _FavoritePayee('อารีย์', _bay),
+  _FavoritePayee('ธนา', _ttb),
+  _FavoritePayee('กมล', _gsb),
 ];
 
-const double _avatarSize = 56;
+const double _avatarSize = 46;
 
 class FavoritePayeeSection extends StatelessWidget {
   const FavoritePayeeSection({super.key});
@@ -56,7 +92,7 @@ class FavoritePayeeSection extends StatelessWidget {
           ),
           const Gap(12),
           SizedBox(
-            height: 88,
+            height: _avatarSize + 32,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -83,27 +119,7 @@ class _PayeeTile extends StatelessWidget {
       width: _avatarSize + 8,
       child: Column(
         children: [
-          ClipOval(
-            child: Image.network(
-              payee.photoUrl,
-              width: _avatarSize,
-              height: _avatarSize,
-              fit: BoxFit.cover,
-              errorBuilder: (_, _, _) => Container(
-                width: _avatarSize,
-                height: _avatarSize,
-                color: AppColors.primary.withValues(alpha: 0.12),
-                alignment: Alignment.center,
-                child: Text(
-                  payee.name.characters.first,
-                  style: AppTextStyles.s16.copyWith(
-                    color: AppColors.primary,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-            ),
-          ),
+          _BankIcon(bank: payee.bank),
           const Gap(6),
           Text(
             payee.name,
@@ -115,6 +131,49 @@ class _PayeeTile extends StatelessWidget {
       ),
     );
   }
+}
+
+class _BankIcon extends StatelessWidget {
+  final _Bank bank;
+  const _BankIcon({required this.bank});
+
+  @override
+  Widget build(BuildContext context) {
+    final logo = bank.logo;
+    final fallback = _initials();
+    Widget? image;
+    if (logo != null) {
+      image = Image.asset(
+        logo,
+        fit: BoxFit.cover,
+        errorBuilder: (_, _, _) => fallback,
+      );
+    }
+
+    return Container(
+      width: _avatarSize,
+      height: _avatarSize,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(color: bank.color, shape: BoxShape.circle),
+      child: image == null ? fallback : SizedBox.expand(child: image),
+    );
+  }
+
+  Widget _initials() => Center(
+    child: Padding(
+      padding: const EdgeInsets.all(8),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(
+          bank.shortName,
+          style: AppTextStyles.s16.copyWith(
+            color: bank.textColor,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 class _AddPayeeTile extends StatelessWidget {
@@ -134,7 +193,7 @@ class _AddPayeeTile extends StatelessWidget {
               child: Center(
                 child: HugeIcon(
                   icon: HugeIcons.strokeRoundedAdd01,
-                  size: 24,
+                  size: 20,
                   color: AppColors.textPrimary,
                 ),
               ),

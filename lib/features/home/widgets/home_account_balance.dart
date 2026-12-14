@@ -7,6 +7,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gap/gap.dart';
 
+/// ระยะขอบซ้าย/ขวา — ให้ตรงกับแถวคำทักทายด้านบน (padding 18)
+const double _hPad = 18;
+
 /// ยอดเงินบัญชีบนหน้า Home — ปัดซ้าย/ขวาเมื่อมีหลายบัญชี พร้อมจุดบอกตำแหน่ง
 class HomeAccountBalance extends StatefulWidget {
   const HomeAccountBalance({super.key});
@@ -33,6 +36,7 @@ class _HomeAccountBalanceState extends State<HomeAccountBalance> {
           case SavingAccountLoaded(:final accounts) when accounts.isNotEmpty:
             final safeIndex = _index.clamp(0, accounts.length - 1);
             return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 SizedBox(
                   height: 66,
@@ -46,23 +50,25 @@ class _HomeAccountBalanceState extends State<HomeAccountBalance> {
                 ),
                 if (accounts.length > 1) ...[
                   const Gap(8),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      for (var i = 0; i < accounts.length; i++)
-                        AnimatedContainer(
-                          duration: const Duration(milliseconds: 200),
-                          margin: const EdgeInsets.symmetric(horizontal: 3),
-                          width: i == safeIndex ? 20 : 5,
-                          height: 5,
-                          decoration: BoxDecoration(
-                            color: i == safeIndex
-                                ? AppColors.primary
-                                : AppColors.border,
-                            borderRadius: BorderRadius.circular(3),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: _hPad),
+                    child: Row(
+                      children: [
+                        for (var i = 0; i < accounts.length; i++)
+                          AnimatedContainer(
+                            duration: const Duration(milliseconds: 200),
+                            margin: const EdgeInsets.symmetric(horizontal: 3),
+                            width: i == safeIndex ? 20 : 5,
+                            height: 5,
+                            decoration: BoxDecoration(
+                              color: i == safeIndex
+                                  ? AppColors.primary
+                                  : AppColors.border,
+                              borderRadius: BorderRadius.circular(3),
+                            ),
                           ),
-                        ),
-                    ],
+                      ],
+                    ),
                   ),
                 ],
               ],
@@ -81,13 +87,13 @@ class _HomeAccountBalanceState extends State<HomeAccountBalance> {
     );
   }
 
-  Widget _placeholder(String text) => SizedBox(
+  Widget _placeholder(String text) => Container(
     height: 66,
-    child: Center(
-      child: Text(
-        text,
-        style: AppTextStyles.s14.copyWith(color: AppColors.textSecondary),
-      ),
+    alignment: Alignment.centerLeft,
+    padding: const EdgeInsets.symmetric(horizontal: _hPad),
+    child: Text(
+      text,
+      style: AppTextStyles.s14.copyWith(color: AppColors.textSecondary),
     ),
   );
 }
@@ -98,21 +104,25 @@ class _AccountBalanceTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Text(
-          'บัญชี${account.accTypeDesc ?? account.accType}',
-          style: AppTextStyles.s14.copyWith(color: AppColors.textSecondary),
-        ),
-        const Gap(8),
-        Text(
-          formatCurrency(account.balance ?? 0),
-          style: AppTextStyles.s24.copyWith(
-            fontWeight: FontWeight.w600,
-            color: AppColors.textPrimary,
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: _hPad),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'บัญชี${account.accTypeDesc ?? account.accType}',
+            style: AppTextStyles.s14.copyWith(color: AppColors.textSecondary),
           ),
-        ),
-      ],
+          const Gap(8),
+          Text(
+            formatCurrency(account.balance ?? 0),
+            style: AppTextStyles.s24.copyWith(
+              fontWeight: FontWeight.w600,
+              color: AppColors.textPrimary,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

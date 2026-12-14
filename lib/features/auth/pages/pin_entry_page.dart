@@ -6,8 +6,9 @@ import 'package:ameenx/core/storage/biometric_prefs.dart';
 import 'package:ameenx/core/theme/app_colors.dart';
 import 'package:ameenx/core/theme/app_text_styles.dart';
 import 'package:ameenx/widget/app_snackbar.dart';
-import 'package:ameenx/widget/blob.dart';
+import 'package:ameenx/widget/context_ext.dart';
 import 'package:ameenx/widget/loading_overlay.dart';
+import 'package:ameenx/widget/logo_watermark.dart';
 import 'package:ameenx/widget/numeric_keypad.dart';
 import 'package:ameenx/widget/pin_dots_indicator.dart';
 import 'package:flutter/material.dart';
@@ -21,7 +22,7 @@ class PinEntryPage extends StatelessWidget {
   /// false (ค่าเดิม) = บังคับใส่ PIN ให้ผ่าน ห้ามย้อนกลับ ใช้กับ step-up ตอนเข้าแอป/เมนู
   final bool cancellable;
 
-  /// ข้อความหัวข้อ — ไม่ส่งมาใช้ 'กรอกรหัส PIN'
+  /// ข้อความหัวข้อ — ไม่ส่งมาใช้ 'กรอกPIN'
   final String? title;
 
   /// บรรทัดรองใต้หัวข้อ เช่น "เพื่อยืนยันการโอน ฿1,500.00" — null = ไม่แสดง
@@ -213,7 +214,9 @@ class _PinEntryViewState extends State<_PinEntryView> {
                 children: [
                   _buildBackground(context),
 
+                  // bottom: false — แผ่นคีย์แพดต้องยาวลงไปถึงขอบล่างจอ เว้น inset เอง
                   SafeArea(
+                    bottom: false,
                     child: Column(
                       children: [
                         Expanded(
@@ -221,19 +224,10 @@ class _PinEntryViewState extends State<_PinEntryView> {
                             padding: const EdgeInsets.symmetric(horizontal: 24),
                             child: Column(
                               children: [
-                                const SizedBox(height: 50),
-
-                                Image.asset(
-                                  'assets/logo/logo_tran.png',
-                                  width: 100,
-                                  height: 100,
-                                  fit: BoxFit.contain,
-                                ),
-
-                                const SizedBox(height: 16),
+                                const SizedBox(height: 80),
 
                                 Text(
-                                  widget.title ?? 'กรอกรหัส PIN',
+                                  widget.title ?? 'กรอกPIN',
                                   style: AppTextStyles.s20.copyWith(
                                     color: AppColors.textPrimary,
                                     fontWeight: FontWeight.w600,
@@ -273,7 +267,7 @@ class _PinEntryViewState extends State<_PinEntryView> {
                                           AppRoutes.forgotPinIdCard,
                                         ),
                                   child: Text(
-                                    'ลืมรหัส PIN',
+                                    'ลืม PIN',
                                     style: AppTextStyles.s16.copyWith(
                                       color: isLoading
                                           ? AppColors.primary.withValues(
@@ -291,18 +285,30 @@ class _PinEntryViewState extends State<_PinEntryView> {
                           ),
                         ),
 
-                        NumericKeypad(
-                          key: _keypadKey,
-                          onDigit: _onDigit,
-                          onBackspace: _onBackspace,
-                          enabled: !isLoading,
-                          biometricIcon: _biometricIcon,
-                          onBiometricTap: _biometricIcon == null
-                              ? null
-                              : _authenticateWithBiometric,
+                        // แผ่นขาวมุมโค้งรองคีย์แพด แยกโซนกดออกจากส่วนหัว
+                        Container(
+                          width: double.infinity,
+                          padding: EdgeInsets.only(
+                            top: 20,
+                            bottom: 40 + MediaQuery.paddingOf(context).bottom,
+                          ),
+                          decoration: const BoxDecoration(
+                            color: AppColors.white,
+                            borderRadius: BorderRadius.vertical(
+                              top: Radius.circular(28),
+                            ),
+                          ),
+                          child: NumericKeypad(
+                            key: _keypadKey,
+                            onDigit: _onDigit,
+                            onBackspace: _onBackspace,
+                            enabled: !isLoading,
+                            biometricIcon: _biometricIcon,
+                            onBiometricTap: _biometricIcon == null
+                                ? null
+                                : _authenticateWithBiometric,
+                          ),
                         ),
-
-                        const SizedBox(height: 60),
                       ],
                     ),
                   ),
@@ -336,19 +342,12 @@ class _PinEntryViewState extends State<_PinEntryView> {
           children: [
             Container(color: const Color(0xFFF4F4F4)),
             Positioned(
-              top: 50,
-              left: -50,
-              child: blob(150, const Color.fromARGB(255, 68, 213, 111)),
-            ),
-            Positioned(
-              top: 200,
-              right: -50,
-              child: blob(200, const Color.fromARGB(255, 68, 213, 111)),
-            ),
-            Positioned(
-              top: 350,
-              left: -40,
-              child: blob(140, const Color(0xFF10A13B)),
+              top: -context.screenWidth * 0.06,
+              right: -context.screenWidth * 0.32,
+              child: LogoWatermark(
+                size: context.screenWidth * 1.15,
+                animate: false,
+              ),
             ),
           ],
         ),

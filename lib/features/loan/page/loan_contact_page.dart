@@ -12,7 +12,7 @@ import 'package:ameenx/features/loan/page/loan_payment_history.dart';
 import 'package:ameenx/features/qr_me/page/qr_coming_soon_page.dart';
 import 'package:ameenx/features/loan/page/loan_promotion_view.dart';
 import 'package:ameenx/widget/app_refresh.dart';
-import 'package:ameenx/widget/blob.dart';
+import 'package:ameenx/widget/logo_watermark.dart';
 import 'package:ameenx/widget/skeleton/loan_skeleton.dart';
 import 'package:ameenx/widget/error_view.dart';
 import 'package:carousel_slider/carousel_slider.dart';
@@ -262,7 +262,7 @@ class _LoanCard extends StatelessWidget {
                     child: AspectRatio(
                       aspectRatio: 1,
                       child: Container(
-                        // พื้นหลัง blob() ต้อง clip ไม่งั้นจะล้นออกนอกมุมโค้งของกล่อง
+                        // ลายน้ำโลโก้ต้อง clip ไม่งั้นจะล้นออกนอกมุมโค้งของกล่อง
                         clipBehavior: Clip.antiAlias,
                         decoration: BoxDecoration(
                           color: AppColors.white,
@@ -270,15 +270,14 @@ class _LoanCard extends StatelessWidget {
                         ),
                         child: Stack(
                           children: [
-                            Positioned(
-                              top: -20,
-                              right: -20,
-                              child: blob(90, AppColors.primary),
-                            ),
-                            Positioned(
+                            const Positioned(
                               bottom: -30,
-                              left: -25,
-                              child: blob(70, AppColors.secondary),
+                              right: -45,
+                              child: LogoWatermark(
+                                size: 130,
+                                opacity: 0.1,
+                                animate: false,
+                              ),
                             ),
 
                             Align(

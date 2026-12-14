@@ -1,6 +1,5 @@
-import 'package:ameenx/core/theme/app_colors.dart';
 import 'package:ameenx/core/theme/app_text_styles.dart';
-import 'package:ameenx/widget/blob.dart';
+import 'package:ameenx/widget/logo_watermark.dart';
 import 'package:ameenx/widget/context_ext.dart';
 import 'package:flutter/material.dart';
 
@@ -10,7 +9,7 @@ class AppBarHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final blobAreaHeight = context.screenHeight / 1.5;
+    final watermarkSize = context.screenWidth * 1.15;
 
     return Stack(
       alignment: Alignment.center,
@@ -20,16 +19,10 @@ class AppBarHeader extends StatelessWidget {
           width: double.infinity,
           color: const Color.fromARGB(255, 244, 244, 244),
         ),
-        Positioned(top: 80, left: 20, child: blob(150, AppColors.primary)),
         Positioned(
-          top: blobAreaHeight * 0.30,
-          right: -50,
-          child: blob(160, AppColors.secondary),
-        ),
-        Positioned(
-          top: blobAreaHeight * 0.60,
-          left: -40,
-          child: blob(100, AppColors.primary),
+          top: -watermarkSize * 0.05,
+          right: -watermarkSize * 0.28,
+          child: LogoWatermark(size: watermarkSize, animate: false),
         ),
 
         // title ทับบนสุด

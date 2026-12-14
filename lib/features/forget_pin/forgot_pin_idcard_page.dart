@@ -109,7 +109,7 @@ class _ForgotPinIdCardViewState extends State<_ForgotPinIdCardView> {
           return LoadingOverlay(
             isLoading: isLoading,
             child: Scaffold(
-              appBar: AppBar(title: const Text('ลืมรหัส PIN')),
+              appBar: AppBar(title: const Text('ลืม PIN')),
               body: SafeArea(
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.all(24),

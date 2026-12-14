@@ -63,9 +63,9 @@ class _HomeMenuPagerState extends State<HomeMenuPager> {
       },
     ),
     _MenuItemData(
-      icon: HugeIcons.strokeRoundedPathfinderDivide,
-      label: 'ตะอาวุน',
-      onTap: () => context.push(AppRoutes.taawun),
+      icon: HugeIcons.strokeRoundedBitcoinGraph,
+      label: 'รวมค่าใช้จ่าย',
+      onTap: () => stepUpNavigation(context, AppRoutes.yearlySummary),
     ),
     _MenuItemData(
       icon: HugeIcons.strokeRoundedCalculate,
@@ -85,7 +85,7 @@ class _HomeMenuPagerState extends State<HomeMenuPager> {
     // หน้า 1 = 4 เมนูแรก, หน้า 2 = 3 เมนูที่เหลือ + ปุ่ม "อื่นๆ"
     final page1 = items.sublist(0, 4);
     final page2 = [
-      ...items.sublist(4, 7), // ตะอาวุน, คำนวนสินเชื่อ, ติดต่อเรา
+      ...items.sublist(4, 7), // รวมค่าใช้จ่าย, คำนวนสินเชื่อ, ติดต่อเรา
       _MenuItemData(
         icon: HugeIcons.strokeRoundedMore,
         label: 'เพิ่มเติม',

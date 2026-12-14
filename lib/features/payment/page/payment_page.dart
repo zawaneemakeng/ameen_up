@@ -194,37 +194,34 @@ class _PaymentPageState extends State<_PaymentView> {
       setState(() => _amount.text = v.toStringAsFixed(2));
 
   void _submit() {
-    final from = ReceiptRow(
-      'จากบัญชี',
-      AccountNoFormat.format(_sourceAcc.accountNo),
+    // จาก/ไปยัง แสดงเป็นบล็อกแนวตั้งมีโลโก้ (FlowFromTo) แทนแถวข้อความ
+    final from = FlowParty(
+      name: _sourceAcc.name,
+      accountNo: AccountNoFormat.format(_sourceAcc.accountNo),
     );
     final note = [
       if (_note.text.isNotEmpty) ReceiptRow('บันทึกช่วยจำ', _note.text),
     ];
 
     final List<ReceiptRow> rows;
+    final FlowParty to;
     final String success;
     if (_isLoan) {
       final loan = _selectedLoan!;
       success = 'ชำระสินเชื่อสำเร็จ';
+      to = FlowParty(name: loan.type, accountNo: 'สัญญา ${loan.contractNo}');
       rows = [
-        from,
-        ReceiptRow('ประเภทสินเชื่อ', loan.type),
-        ReceiptRow('เลขที่สัญญา', loan.contractNo),
         ReceiptRow('ชื่อผู้กู้', _payFor == 0 ? _selfName : _otherBorrower),
         ReceiptRow('หนี้คงเหลือหลังชำระ', baht(loan.outstanding - _value)),
         ...note,
       ];
     } else {
       success = 'ชำระหุ้นสำเร็จ';
+      final shareNo = _payFor == 0
+          ? _myShare!.shareNoFormatted
+          : ShareNoFormat.format(_refDigits);
+      to = FlowParty(name: 'หุ้นสหกรณ์', accountNo: 'เลขที่หุ้น $shareNo');
       rows = [
-        from,
-        ReceiptRow(
-          'เลขที่หุ้น',
-          _payFor == 0
-              ? _myShare!.shareNoFormatted
-              : ShareNoFormat.format(_refDigits),
-        ),
         ReceiptRow('ชื่อสมาชิก', _payFor == 0 ? _selfName : _otherMemberName),
         ...note,
       ];
@@ -238,6 +235,8 @@ class _PaymentPageState extends State<_PaymentView> {
           confirmLabel: 'ยืนยันการชำระ',
           successTitle: success,
           pinSubtitle: 'เพื่อยืนยันการชำระ ${baht(_value)}',
+          from: from,
+          to: to,
           rows: rows,
         ),
       ),
@@ -259,7 +258,7 @@ class _PaymentPageState extends State<_PaymentView> {
             selected: _option,
             onChanged: (i) => _reset(option: i, payFor: 0),
           ),
-          const Divider(height: 24, color: AppColors.divider),
+          const Gap(16),
           ...switch (_option) {
             0 => _favoriteContent(),
             1 => _shareContent(),
@@ -348,6 +347,55 @@ class _PaymentPageState extends State<_PaymentView> {
       ),
     ],
   );
+
+  // ---- ยอดชำระสินเชื่อ (แบบเดียวกับช่อง ชำระให้) ----
+
+  /// เลือกตามงวด / ปิดยอด จะเติมจำนวนเงินให้; กำหนดเอง = กรอกในช่องจำนวนเงินเอง
+  /// ตัวที่เลือกอยู่คำนวณจากยอดในช่อง — พิมพ์ยอดอื่นเองจะกลายเป็น "กำหนดเอง"
+  Widget _loanAmountPicker(_Loan loan) {
+    final presets = <(FlowPickerOption, double)>[
+      if (loan.installment > 0)
+        (
+          FlowPickerOption(
+            'ชำระตามงวด',
+            HugeIcons.strokeRoundedCalendar03,
+            subtitle: baht(loan.installment),
+          ),
+          loan.installment,
+        ),
+      (
+        FlowPickerOption(
+          'ปิดยอดทั้งหมด',
+          HugeIcons.strokeRoundedCheckmarkBadge01,
+          subtitle: baht(loan.outstanding),
+        ),
+        loan.outstanding,
+      ),
+    ];
+    final custom = presets.length;
+    final match = presets.indexWhere((p) => _value > 0 && _value == p.$2);
+
+    return FlowPickerField(
+      label: 'ยอดชำระ',
+      sheetTitle: 'เลือกยอดชำระ',
+      selected: match >= 0 ? match : custom,
+      onChanged: (i) {
+        if (i < custom) {
+          _setAmount(presets[i].$2);
+        } else {
+          setState(() => _amount.clear());
+        }
+      },
+      options: [
+        for (final p in presets) p.$1,
+        const FlowPickerOption(
+          'กำหนดเอง',
+          HugeIcons.strokeRoundedEdit02,
+          subtitle: 'กรอกจำนวนเงินเอง',
+        ),
+      ],
+    );
+  }
 
   // ---- เนื้อหาแต่ละตัวเลือก ----
 
@@ -487,6 +535,7 @@ class _PaymentPageState extends State<_PaymentView> {
   List<Widget> _loanContent() {
     final loan = _selectedLoan;
     return [
+      const Gap(14),
       _payForPicker(loan: true),
       const Gap(14),
       if (_payFor == 1) ...[
@@ -507,10 +556,6 @@ class _PaymentPageState extends State<_PaymentView> {
       FlowInfoBox(
         children: [
           DetailRow.aligned(
-            label: 'ตัดจากบัญชี',
-            value: AccountNoFormat.format(_sourceAcc.accountNo),
-          ),
-          DetailRow.aligned(
             label: 'ยอดที่ใช้ได้',
             value: baht(_sourceAcc.balance),
           ),
@@ -524,31 +569,13 @@ class _PaymentPageState extends State<_PaymentView> {
         ],
       ),
       const Gap(16),
+      if (loan != null) ...[_loanAmountPicker(loan), const Gap(14)],
       FlowAmountField(
         label: 'จำนวนเงินที่ชำระ (บาท)',
         controller: _amount,
         onChanged: (_) => setState(() {}),
         errorText: _amountError,
       ),
-      if (loan != null) ...[
-        const Gap(10),
-        Wrap(
-          spacing: 8,
-          children: [
-            if (loan.installment > 0)
-              FlowChip(
-                label: 'ชำระตามงวด',
-                selected: _value == loan.installment,
-                onTap: () => _setAmount(loan.installment),
-              ),
-            FlowChip(
-              label: 'ปิดยอดทั้งหมด',
-              selected: _value == loan.outstanding,
-              onTap: () => _setAmount(loan.outstanding),
-            ),
-          ],
-        ),
-      ],
       const Gap(16),
       FlowTextField(
         label: 'บันทึกช่วยจำ',

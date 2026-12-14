@@ -5,7 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../di/injection.dart';
 import '../storage/in_memory_session.dart';
 
-/// กันปุ่ม back ของ flow "ลืมรหัส PIN"
+/// กันปุ่ม back ของ flow "ลืม PIN"
 ///
 /// แยกไฟล์จาก IdentityFlowBackGuard (flow ยืนยันตัวตนตอนสมัคร) เพราะปลายทาง
 /// ตอนย้อนกลับคนละที่: อันนั้นออกไปหน้า Welcome ส่วนอันนี้ย้อนกลับไปหน้าใส่ PIN
@@ -66,7 +66,7 @@ class ForgetPinFlowBackGuard extends StatelessWidget {
                     ),
                     const SizedBox(height: 8),
                     const Text(
-                      'หากย้อนกลับ ระบบจะยกเลิกขั้นตอนลืมรหัส PIN ทั้งหมด\nและกลับไปหน้าใส่รหัส PIN',
+                      'หากย้อนกลับ ระบบจะยกเลิกขั้นตอนลืม PIN ทั้งหมด\nและกลับไปหน้าใส่PIN',
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         color: AppColors.textSecondary,

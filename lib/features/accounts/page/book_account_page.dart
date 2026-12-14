@@ -203,7 +203,7 @@ class BookAccountPage extends StatelessWidget {
                                                     alignment:
                                                         Alignment.centerRight,
                                                     child: Text(
-                                                      'สหกรณ์ออมทรัพย์ อัล-อะมีน จำกัด',
+                                                      'สหกรณ์ อัล-อามีนสตูล จำกัด',
                                                       style: AppTextStyles.s14
                                                           .copyWith(
                                                             fontWeight:

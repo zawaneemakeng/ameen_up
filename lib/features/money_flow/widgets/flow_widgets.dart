@@ -219,13 +219,13 @@ class FlowPrimaryButton extends StatelessWidget {
 // ---------------------------------------------------------------------------
 
 class SquareCardItem {
-  /// ข้อความมุมขวาบนของการ์ด เช่น "บัญชีออมทรัพย์"
+  /// ข้อความมุมซ้ายบนของการ์ด เช่น "บัญชีออมทรัพย์"
   final String label;
 
-  /// บรรทัดแรกใต้การ์ด เช่น ยอดเงิน
+  /// ข้อความตัวใหญ่มุมขวาล่างในการ์ด เช่น ยอดเงิน
   final String title;
 
-  /// บรรทัดที่สองใต้การ์ด เช่น ชื่อ · เลขบัญชี
+  /// บรรทัดใต้การ์ด เช่น ชื่อ · เลขบัญชี
   final String subtitle;
 
   const SquareCardItem({
@@ -281,20 +281,14 @@ class _SquareCardCarouselState extends State<SquareCardCarousel> {
         ),
         // ยอด/ชื่อแสดงเฉพาะใบที่เลือกอยู่ ไม่ผูกกับแต่ละการ์ด
         // (เดิมข้อความกว้างกว่าการ์ด ชื่อของใบถัดไปเลยโผล่ที่ขอบจอ)
+        // ยอดเงินย้ายเข้าไปอยู่ในการ์ดแล้ว — ใต้การ์ดเหลือแค่ชื่อ · เลขบัญชี
         const Gap(12),
-        Text(
-          current.title,
-          style: AppTextStyles.s14.copyWith(
-            fontWeight: FontWeight.w600,
-            color: AppColors.textPrimary,
-          ),
-        ),
-        const Gap(2),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24),
+          // ' · ' คั่นชื่อกับเลข -> แยกเป็นคนละบรรทัด
           child: Text(
-            current.subtitle,
-            maxLines: 1,
+            current.subtitle.replaceAll(' · ', '\n'),
+            maxLines: 2,
             overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.center,
             style: AppTextStyles.s12.copyWith(color: AppColors.textSecondary),
@@ -332,12 +326,17 @@ class _SquareCard extends StatelessWidget {
         aspectRatio: 1,
         child: Container(
           padding: const EdgeInsets.all(6),
+          // เขียวไล่สี + logo_re แบบเดียวกับการ์ดหน้าบัญชีเงินฝาก
           decoration: BoxDecoration(
-            color: Colors.white,
+            gradient: const LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [AppColors.primary, Color(0xFF5BBF4A)],
+            ),
             borderRadius: BorderRadius.circular(18),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: 0.04),
+                color: AppColors.primary.withValues(alpha: 0.25),
                 blurRadius: 12,
                 offset: const Offset(0, 4),
               ),
@@ -351,18 +350,39 @@ class _SquareCard extends StatelessWidget {
                 children: [
                   IgnorePointer(
                     child: Image.asset(
-                      'assets/logo/logo_tran.png',
+                      'assets/logo/logo_re.png',
                       fit: BoxFit.cover,
                     ),
                   ),
+                  // ยอดเงินมุมขวาล่าง — เงาบางๆ ให้อ่านออกแม้ทับตัวอักษรสีขาวของโลโก้
                   Align(
-                    alignment: Alignment.topRight,
+                    alignment: Alignment.bottomRight,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        item.title,
+                        maxLines: 1,
+                        style: AppTextStyles.s16.copyWith(
+                          color: AppColors.white,
+                          fontWeight: FontWeight.w700,
+                          shadows: [
+                            Shadow(
+                              color: Colors.black.withValues(alpha: 0.25),
+                              blurRadius: 4,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  Align(
+                    alignment: Alignment.topLeft,
                     child: Text(
                       item.label,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: AppTextStyles.s12.copyWith(
-                        color: AppColors.textSecondary,
+                        color: AppColors.white,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
@@ -571,7 +591,19 @@ class FlowTextField extends StatelessWidget {
         labelText: label,
         hintText: hint,
         errorText: errorText,
-        helperText: helperText,
+        // ช่องชิดขวา (จำนวนเงิน) — ข้อความช่วยใต้ช่องชิดขวาตามตัวเลขด้วย
+        helperText: alignRight ? null : helperText,
+        helper: alignRight && helperText != null
+            ? Align(
+                alignment: Alignment.centerRight,
+                child: Text(
+                  helperText!,
+                  style: AppTextStyles.s12.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              )
+            : null,
         suffixIcon: suffixIcon,
       ),
     );
@@ -687,11 +719,11 @@ class FavoriteTile extends StatelessWidget {
         child: Row(
           children: [
             CircleAvatar(
-              radius: 22,
+              radius: 18,
               backgroundColor: AppColors.background,
               child: Text(
                 name.characters.first,
-                style: AppTextStyles.s16.copyWith(
+                style: AppTextStyles.s14.copyWith(
                   color: AppColors.primary,
                   fontWeight: FontWeight.w600,
                 ),
@@ -877,6 +909,145 @@ class FlowPickerField extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// จาก -> ไปยัง (หน้ายืนยัน / หน้าสำเร็จ)
+
+/// ฝั่งหนึ่งของรายการ: บัญชีต้นทางหรือปลายทาง
+class FlowParty {
+  final String name;
+  final String accountNo;
+  final dynamic icon;
+
+  /// รูปโลโก้ในวงกลม — ค่าเริ่มต้นโลโก้สหกรณ์ (บัญชีภายใน)
+  /// ใส่ null เพื่อใช้ [icon] แทน (เช่นปลายทางที่ไม่ใช่บัญชีสหกรณ์)
+  final String? logoAsset;
+
+  const FlowParty({
+    required this.name,
+    required this.accountNo,
+    this.icon = HugeIcons.strokeRoundedWallet01,
+    this.logoAsset = 'assets/logo/logo.png',
+  });
+}
+
+/// บล็อก "จาก" ไปยัง "ไปยัง" เรียงแนวตั้ง มีไอคอนวงกลม + เส้นประเชื่อม + ลูกศรลง
+class FlowFromTo extends StatelessWidget {
+  final FlowParty from;
+  final FlowParty to;
+
+  const FlowFromTo({super.key, required this.from, required this.to});
+
+  static const double _iconSize = 40;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _PartyRow(
+            label: 'จาก',
+            party: from,
+            circleColor: AppColors.logoGreen.withValues(alpha: 0.14),
+            iconColor: AppColors.primary,
+          ),
+          // เส้นเชื่อมกึ่งกลางใต้วงกลม
+          SizedBox(
+            height: 28,
+            child: Row(
+              children: [
+                SizedBox(
+                  width: _iconSize,
+                  child: Center(
+                    child: HugeIcon(
+                      icon: HugeIcons.strokeRoundedArrowDown01,
+                      size: 18,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          _PartyRow(
+            label: 'ไปยัง',
+            party: to,
+            circleColor: AppColors.logoYellow.withValues(alpha: 0.22),
+            iconColor: const Color(0xFF9A6A00),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PartyRow extends StatelessWidget {
+  final String label;
+  final FlowParty party;
+  final Color circleColor;
+  final Color iconColor;
+
+  const _PartyRow({
+    required this.label,
+    required this.party,
+    required this.circleColor,
+    required this.iconColor,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Container(
+          width: FlowFromTo._iconSize,
+          height: FlowFromTo._iconSize,
+          clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(color: circleColor, shape: BoxShape.circle),
+          alignment: Alignment.center,
+          child: party.logoAsset != null
+              ? Image.asset(
+                  party.logoAsset!,
+                  width: FlowFromTo._iconSize,
+                  height: FlowFromTo._iconSize,
+                  fit: BoxFit.cover,
+                )
+              : HugeIcon(icon: party.icon, size: 20, color: iconColor),
+        ),
+        const Gap(12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                label,
+                style: AppTextStyles.s12.copyWith(
+                  color: AppColors.textSecondary,
+                ),
+              ),
+              Text(
+                party.name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTextStyles.s14.copyWith(
+                  color: AppColors.textPrimary,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              Text(
+                party.accountNo,
+                style: AppTextStyles.s12.copyWith(
+                  color: AppColors.textSecondary,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

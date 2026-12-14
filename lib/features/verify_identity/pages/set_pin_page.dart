@@ -85,7 +85,7 @@ class _SetPinPageState extends State<SetPinPage> {
                 Icon(Icons.lock_outline, size: 72, color: AppColors.primary),
                 const SizedBox(height: 24),
                 Text(
-                  'ตั้งรหัส PIN',
+                  'ตั้งPIN',
                   style: AppTextStyles.s20.copyWith(
                     fontWeight: FontWeight.w600,
                   ),
@@ -93,7 +93,7 @@ class _SetPinPageState extends State<SetPinPage> {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'กรุณาตั้งรหัส PIN 6 หลักสำหรับเข้าใช้งานแอป',
+                  'กรุณาตั้งPIN 6 หลักสำหรับเข้าใช้งานแอป',
                   style: AppTextStyles.s16.copyWith(color: Colors.grey[600]),
                   textAlign: TextAlign.center,
                 ),

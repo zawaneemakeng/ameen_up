@@ -24,6 +24,10 @@ class FlowConfirmPage extends StatelessWidget {
   final String successTitle;
   final String pinSubtitle;
 
+  /// ต้นทาง/ปลายทาง — ใส่ทั้งคู่จะแสดงบล็อก จาก -> ไปยัง เหนือรายละเอียด
+  final FlowParty? from;
+  final FlowParty? to;
+
   const FlowConfirmPage({
     super.key,
     required this.amount,
@@ -33,6 +37,8 @@ class FlowConfirmPage extends StatelessWidget {
     this.amountLabel = 'จำนวนเงิน',
     this.confirmLabel = 'ยืนยัน',
     this.successTitle = 'ทำรายการสำเร็จ',
+    this.from,
+    this.to,
   });
 
   List<ReceiptRow> get _allRows => [
@@ -53,6 +59,8 @@ class FlowConfirmPage extends StatelessWidget {
           title: successTitle,
           amount: amount,
           rows: _allRows,
+          from: from,
+          to: to,
         ),
       ),
     );
@@ -81,16 +89,11 @@ class FlowConfirmPage extends StatelessWidget {
       sheet: ListView(
         padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
         children: [
-          Center(
-            child: Text(
-              'รายละเอียดรายการ',
-              style: AppTextStyles.s16.copyWith(
-                fontWeight: FontWeight.w600,
-                color: AppColors.textPrimary,
-              ),
-            ),
-          ),
           const Gap(16),
+          if (from != null && to != null) ...[
+            FlowFromTo(from: from!, to: to!),
+            const Gap(16),
+          ],
           Column(
             spacing: 12,
             children: [
@@ -102,21 +105,21 @@ class FlowConfirmPage extends StatelessWidget {
               ),
             ],
           ),
-          const Gap(20),
+        ],
+      ),
+      bottom: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // ติดปุ่มยืนยัน — เห็นตลอดไม่ว่ารายการจะยาวแค่ไหน
           Text(
-            'โปรดตรวจสอบข้อมูลให้ถูกต้องก่อนยืนยัน\n'
-            'รายการที่ยืนยันแล้วไม่สามารถยกเลิกได้',
+            'โปรดตรวจสอบข้อมูลให้ถูกต้องก่อนยืนยัน',
             textAlign: TextAlign.center,
             style: AppTextStyles.s12.copyWith(
               color: AppColors.textSecondary,
               height: 1.5,
             ),
           ),
-        ],
-      ),
-      bottom: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
+          const Gap(8),
           FlowPrimaryButton(
             label: confirmLabel,
             onPressed: () => _confirm(context),

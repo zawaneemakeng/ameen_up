@@ -111,7 +111,7 @@ class LoanPaymentReceiptPage extends StatelessWidget {
                 children: [
                   const Gap(4),
                   Text(
-                    'สหกรณ์ออมทรัพย์ อัล-อะมีน จำกัด',
+                    'สหกรณ์ อัล-อามีนสตูล จำกัด',
                     textAlign: TextAlign.center,
                     style: AppTextStyles.s14.copyWith(
                       fontWeight: FontWeight.w600,

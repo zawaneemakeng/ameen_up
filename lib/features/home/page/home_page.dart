@@ -48,93 +48,6 @@ class HomePage extends StatelessWidget {
         ],
         child: Scaffold(
           backgroundColor: AppColors.background,
-          appBar: AppBar(
-            backgroundColor: AppColors.background,
-            elevation: 2,
-            shadowColor: Colors.black.withValues(alpha: 0.1),
-            surfaceTintColor: Colors.transparent,
-            centerTitle: false,
-            automaticallyImplyLeading: false,
-            toolbarHeight: 70,
-            title: Row(
-              children: [
-                CircleAvatar(
-                  radius: 22,
-                  backgroundImage: AssetImage('assets/logo/logo.png'),
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 10),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'สวัสดี',
-                        style: AppTextStyles.s16.copyWith(
-                          color: AppColors.textPrimary,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      BlocBuilder<MemberBasicCubit, MemberBasicState>(
-                        builder: (context, state) {
-                          final fullName = state is MemberBasicLoaded
-                              ? state.member.fullName
-                              : 'กำลังโหลด...';
-                          return Text(
-                            'คุณ$fullName',
-                            style: AppTextStyles.s14.copyWith(
-                              color: AppColors.textPrimary,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          );
-                        },
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-
-            actions: [
-              Padding(
-                padding: const EdgeInsets.only(right: 16),
-                child: BlocBuilder<NotificationCubit, NotificationState>(
-                  builder: (context, state) {
-                    final unread = state is NotificationLoaded
-                        ? state.unreadCount
-                        : 0;
-
-                    return InkWell(
-                      key: notificationKey,
-                      onTap: () async {
-                        await stepUpNavigation(context, AppRoutes.noti);
-                        if (context.mounted) {
-                          context.read<NotificationCubit>().load();
-                        }
-                      },
-                      child: badges.Badge(
-                        showBadge: unread > 0,
-                        badgeContent: Text(
-                          unread > 99 ? '99+' : '$unread',
-                          style: AppTextStyles.s12.copyWith(
-                            color: Colors.white,
-                          ),
-                        ),
-                        badgeStyle: badges.BadgeStyle(
-                          badgeColor: AppColors.secondary,
-                          padding: const EdgeInsets.all(6),
-                        ),
-                        child: const HugeIcon(
-                          icon: HugeIcons.strokeRoundedNotification02,
-                          size: 28,
-                          color: Colors.black,
-                        ),
-                      ),
-                    );
-                  },
-                ),
-              ),
-            ],
-          ),
           // Builder เพื่อให้ context อยู่ใต้ MultiBlocProvider — ใช้ context ข้างนอกจะ read
           // cubit ไม่เจอ
           body: Builder(
@@ -156,7 +69,98 @@ class HomePage extends StatelessWidget {
                       children: [
                         Column(
                           children: [
-                            const Gap(30),
+                            Padding(
+                              // ไม่มี AppBar แล้ว — เว้นที่ให้ status bar เอง
+                              padding: EdgeInsets.fromLTRB(
+                                18,
+                                18 + MediaQuery.paddingOf(context).top,
+                                18,
+                                18,
+                              ),
+                              child: Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                crossAxisAlignment: CrossAxisAlignment.center,
+                                children: [
+                                  Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'สวัสดี',
+                                        style: AppTextStyles.s16.copyWith(
+                                          color: AppColors.textPrimary,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                      BlocBuilder<
+                                        MemberBasicCubit,
+                                        MemberBasicState
+                                      >(
+                                        builder: (context, state) {
+                                          final fullName =
+                                              state is MemberBasicLoaded
+                                              ? state.member.fullName
+                                              : 'กำลังโหลด...';
+                                          return Text(
+                                            'คุณ$fullName',
+                                            style: AppTextStyles.s14.copyWith(
+                                              color: AppColors.textPrimary,
+                                              fontWeight: FontWeight.w500,
+                                            ),
+                                          );
+                                        },
+                                      ),
+                                    ],
+                                  ),
+                                  BlocBuilder<
+                                    NotificationCubit,
+                                    NotificationState
+                                  >(
+                                    builder: (context, state) {
+                                      final unread = state is NotificationLoaded
+                                          ? state.unreadCount
+                                          : 0;
+
+                                      return InkWell(
+                                        key: notificationKey,
+                                        onTap: () async {
+                                          await stepUpNavigation(
+                                            context,
+                                            AppRoutes.noti,
+                                          );
+                                          if (context.mounted) {
+                                            context
+                                                .read<NotificationCubit>()
+                                                .load();
+                                          }
+                                        },
+                                        child: badges.Badge(
+                                          showBadge: unread > 0,
+                                          badgeContent: Text(
+                                            unread > 99 ? '99+' : '$unread',
+                                            style: AppTextStyles.s12.copyWith(
+                                              color: Colors.white,
+                                            ),
+                                          ),
+                                          badgeStyle: badges.BadgeStyle(
+                                            badgeColor: AppColors.secondary,
+                                            padding: const EdgeInsets.all(6),
+                                          ),
+                                          child: const HugeIcon(
+                                            icon: HugeIcons
+                                                .strokeRoundedNotification02,
+                                            size: 28,
+                                            color: Colors.black,
+                                          ),
+                                        ),
+                                      );
+                                    },
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const Gap(10),
                             const HomeAccountBalance(),
                             const Gap(22),
                             Padding(
@@ -173,13 +177,8 @@ class HomePage extends StatelessWidget {
                                         AppRoutes.transfer,
                                       ),
                                       child: Container(
-                                        height: 62,
-                                        decoration: BoxDecoration(
-                                          color: AppColors.white,
-                                          borderRadius: BorderRadius.circular(
-                                            12,
-                                          ),
-                                        ),
+                                        height: 52,
+                                        decoration: _actionButtonDecoration,
                                         child: Row(
                                           spacing: 4,
                                           mainAxisAlignment:
@@ -188,14 +187,14 @@ class HomePage extends StatelessWidget {
                                             HugeIcon(
                                               icon: HugeIcons
                                                   .strokeRoundedArrowDown02,
-                                              color: AppColors.primary,
-                                              size: 28,
+                                              color: AppColors.white,
+                                              size: 24,
                                             ),
                                             const SizedBox(height: 6),
                                             Text(
                                               'โอนเงิน',
-                                              style: AppTextStyles.s16.copyWith(
-                                                color: AppColors.textPrimary,
+                                              style: AppTextStyles.s14.copyWith(
+                                                color: AppColors.white,
                                                 fontWeight: FontWeight.w600,
                                               ),
                                             ),
@@ -211,13 +210,8 @@ class HomePage extends StatelessWidget {
                                         AppRoutes.payment,
                                       ),
                                       child: Container(
-                                        height: 62,
-                                        decoration: BoxDecoration(
-                                          color: AppColors.white,
-                                          borderRadius: BorderRadius.circular(
-                                            10,
-                                          ),
-                                        ),
+                                        height: 52,
+                                        decoration: _actionButtonDecoration,
                                         child: Row(
                                           spacing: 4,
                                           mainAxisAlignment:
@@ -226,14 +220,14 @@ class HomePage extends StatelessWidget {
                                             HugeIcon(
                                               icon: HugeIcons
                                                   .strokeRoundedArrowUp02,
-                                              color: AppColors.primary,
-                                              size: 28,
+                                              color: AppColors.white,
+                                              size: 24,
                                             ),
                                             const SizedBox(height: 6),
                                             Text(
                                               'ชำระเงิน',
-                                              style: AppTextStyles.s16.copyWith(
-                                                color: AppColors.textPrimary,
+                                              style: AppTextStyles.s14.copyWith(
+                                                color: AppColors.white,
                                                 fontWeight: FontWeight.w600,
                                               ),
                                             ),
@@ -282,3 +276,20 @@ class HomePage extends StatelessWidget {
     );
   }
 }
+
+/// พื้นปุ่มโอนเงิน / ชำระเงิน — ไล่เขียวเข้ม (primary) ไปเขียวโลโก้
+final _actionButtonDecoration = BoxDecoration(
+  gradient: const LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [AppColors.primary, Color(0xFF5BBF4A)],
+  ),
+  borderRadius: BorderRadius.circular(12),
+  boxShadow: [
+    BoxShadow(
+      color: AppColors.primary.withValues(alpha: 0.25),
+      blurRadius: 12,
+      offset: const Offset(0, 4),
+    ),
+  ],
+);

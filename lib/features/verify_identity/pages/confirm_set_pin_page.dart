@@ -137,13 +137,13 @@ class _ConfirmPinPageState extends State<ConfirmPinPage>
                       ),
                       const SizedBox(height: 16),
                       Text(
-                        'ยืนยันรหัส PIN',
+                        'ยืนยันPIN',
                         style: Theme.of(context).textTheme.titleLarge,
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        'กรุณากรอกรหัส PIN อีกครั้งเพื่อยืนยัน',
+                        'กรุณากรอกPIN อีกครั้งเพื่อยืนยัน',
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                           color: Colors.grey[600],
                         ),

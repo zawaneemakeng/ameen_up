@@ -3,6 +3,7 @@ import 'package:ameenx/core/theme/app_colors.dart';
 import 'package:ameenx/features/news/cubit/news_cubit/news_cubit.dart';
 import 'package:ameenx/widget/skeleton/news_skeleton.dart';
 import 'package:ameenx/widget/splash_loading_view.dart';
+import 'package:ameenx/features/news/news_demo_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -109,13 +110,20 @@ class _NewsCard extends StatelessWidget {
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(12),
           color: Colors.grey[200],
+          border: Border.all(color: AppColors.border, width: 1),
         ),
         clipBehavior: Clip.antiAlias,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(
-              child: news.coverImageUrl != null
+              child: kUseDemoNewsImage
+                  ? Image.asset(
+                      kDemoNewsImage,
+                      width: double.infinity,
+                      fit: BoxFit.cover,
+                    )
+                  : news.coverImageUrl != null
                   ? Image.network(
                       news.coverImageUrl!,
                       width: double.infinity,

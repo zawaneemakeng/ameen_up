@@ -1,5 +1,5 @@
 name: ameenx
-description: "สหกรณ์ออมทรัพย์ อัล-อะมีน จำกัด"
+description: "สหกรณ์ อัล-อามีนสตูล จำกัด"
 version: 1.0.9+20
 
 publish_to: "none" # Remove this line if you wish to publish to pub.dev
@@ -107,6 +107,7 @@ flutter:
     - assets/keys/
     - assets/image/
     - assets/icon/
+    - assets/banks/
   #   - images/a_dot_ham.jpeg
 
   # example:

@@ -15,7 +15,8 @@ import 'package:hugeicons/hugeicons.dart';
 /// ⚠️ mock UI ทั้งหมด ยังไม่ยิง API
 class TransferPage extends StatelessWidget {
   final int initialOption;
-  const TransferPage({super.key, this.initialOption = 2});
+  // ค่าเริ่มต้น = บัญชีตนเอง (index 1 ใน _options)
+  const TransferPage({super.key, this.initialOption = 1});
 
   @override
   Widget build(BuildContext context) {
@@ -142,14 +143,13 @@ class _TransferPageState extends State<_TransferView> {
           confirmLabel: 'ยืนยันการโอน',
           successTitle: 'โอนเงินสำเร็จ',
           pinSubtitle: 'เพื่อยืนยันการโอน ${baht(_value)}',
+          // จาก/ไปยัง แสดงเป็นบล็อกแนวตั้งมีไอคอน (FlowFromTo) แทนแถวข้อความ
+          from: FlowParty(
+            name: _sourceAcc.name,
+            accountNo: AccountNoFormat.format(_sourceAcc.accountNo),
+          ),
+          to: FlowParty(name: toName, accountNo: AccountNoFormat.format(toNo)),
           rows: [
-            ReceiptRow(
-              'จากบัญชี',
-              AccountNoFormat.format(_sourceAcc.accountNo),
-            ),
-            ReceiptRow('ชื่อบัญชี', _sourceAcc.name),
-            ReceiptRow('ไปยังบัญชี', AccountNoFormat.format(toNo)),
-            ReceiptRow('ชื่อผู้รับ', toName),
             if (_note.text.isNotEmpty) ReceiptRow('บันทึกช่วยจำ', _note.text),
           ],
         ),
@@ -177,7 +177,7 @@ class _TransferPageState extends State<_TransferView> {
             selected: _option,
             onChanged: _changeOption,
           ),
-          const Divider(height: 24, color: AppColors.divider),
+          const Gap(16),
           ...switch (_option) {
             0 => _favoriteContent(),
             1 => _selfContent(),
@@ -208,6 +208,7 @@ class _TransferPageState extends State<_TransferView> {
   ];
 
   List<Widget> _selfContent() => [
+    const Gap(14),
     Text(
       'โอนเข้าบัญชี',
       style: AppTextStyles.s14.copyWith(
@@ -287,45 +288,68 @@ class _SelfTargetTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 10),
-        child: Row(
-          children: [
-            Icon(
-              selected ? Icons.radio_button_checked : Icons.radio_button_off,
-              color: selected ? AppColors.primary : AppColors.disabled,
-            ),
-            const Gap(12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'บัญชี${account.type}',
-                    style: AppTextStyles.s14.copyWith(
-                      color: AppColors.textPrimary,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  Text(
-                    AccountNoFormat.format(account.accountNo),
-                    style: AppTextStyles.s12.copyWith(
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                ],
+    // การ์ดกดเลือก (ไม่ใช้ radio) — ที่เลือกอยู่ขอบเขียว + พื้นเขียวอ่อน
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(14),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 180),
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: selected
+                  ? AppColors.logoGreen.withValues(alpha: 0.08)
+                  : AppColors.white,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(
+                color: selected ? AppColors.primary : AppColors.border,
+                width: selected ? 1.5 : 1,
               ),
             ),
-            Text(
-              baht(account.balance),
-              style: AppTextStyles.s14.copyWith(
-                color: AppColors.textPrimary,
-                fontWeight: FontWeight.w500,
-              ),
+            child: Row(
+              children: [
+                ClipOval(
+                  child: Image.asset(
+                    'assets/logo/logo.png',
+                    width: 40,
+                    height: 40,
+                    fit: BoxFit.cover,
+                  ),
+                ),
+                const Gap(12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'บัญชี${account.type}',
+                        style: AppTextStyles.s14.copyWith(
+                          color: AppColors.textPrimary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      Text(
+                        AccountNoFormat.format(account.accountNo),
+                        style: AppTextStyles.s12.copyWith(
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Text(
+                  baht(account.balance),
+                  style: AppTextStyles.s14.copyWith(
+                    color: AppColors.textPrimary,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );

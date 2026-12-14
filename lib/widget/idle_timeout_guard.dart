@@ -122,7 +122,7 @@ class _IdleTimeoutGuardState extends State<IdleTimeoutGuard>
                     ),
                     const SizedBox(height: 8),
                     const Text(
-                      'กรุณาใส่รหัส PIN อีกครั้งเพื่อใช้งานต่อ',
+                      'กรุณาใส่PIN อีกครั้งเพื่อใช้งานต่อ',
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         color: AppColors.textSecondary,

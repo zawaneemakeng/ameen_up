@@ -5,6 +5,9 @@ class AppColors {
   // Brand / Finance Theme
   static const Color primary = Color(0xFF018d2e);
   static const Color secondary = Color(0xFF75d415);
+  // สีจากโลโก้ (ใช้กับ blob พื้นหลัง)
+  static const Color logoGreen = Color(0xFF3AA045);
+  static const Color logoYellow = Color(0xFFFBC42A);
   static const Color background = Color(0xFFF4F5F7);
   static const Color danger = Color(0xFFEF4444); // แดงสด – ขาดทุน / Error
   // Text colors

@@ -4,7 +4,10 @@ import 'package:ameenx/core/theme/app_text_styles.dart';
 import 'package:ameenx/features/emergency_alert/emergency_alert_banner.dart';
 import 'package:ameenx/features/welcome/cubit/home_background_cubit/home_background_cubit.dart';
 import 'package:ameenx/features/welcome/cubit/member_basic_cubit/member_cubit.dart';
+import 'package:ameenx/features/welcome/welcome_background.dart';
+import 'package:ameenx/widget/context_ext.dart';
 import 'package:ameenx/widget/logo_loading_indicator.dart';
+import 'package:ameenx/widget/logo_watermark.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -86,40 +89,55 @@ class _IntroState extends State<Intro> {
       child: Scaffold(
         body: BlocProvider(
           create: (_) => getIt<HomeBackgroundCubit>()..load(),
-          child: Column(
+          // รูปพื้นหลังเต็มจอ แผ่นขาวด้านล่างวางทับ — มุมโค้งของแผ่นจะเห็นรูปลอดออกมา
+          child: Stack(
+            fit: StackFit.expand,
             children: [
-              Expanded(
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    const Positioned.fill(
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [AppColors.primary, Colors.white],
-                            stops: [0.5, 1.0],
-                          ),
-                        ),
-                      ),
-                    ),
+              // รูปจาก admin (fallback = assets/image/lifestyle.png)
+              const WelcomeBackground(darkenOpacity: 0.1),
 
-                    if (isLoadingMember)
-                      // ⚠️ คลุมพื้นหลังด้วยโลโก้แบบ SplashLoadingView (ไม่ใช้ตรงๆ เพราะซ้อน Scaffold)
-                      const Positioned.fill(
-                        child: ColoredBox(
-                          color: Colors.white,
-                          child: Center(
-                            child: LogoLoadingIndicator(
-                              size: 72,
-                              logoAsset: 'assets/logo/logo_tran.png',
-                            ),
-                          ),
-                        ),
-                      )
-                    else ...[
-                      SafeArea(
+              // ไล่ดำจางจากด้านบน ให้คำทักทายสีขาวอ่านออกทุกรูป
+              const IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [Color(0x80000000), Color(0x00000000)],
+                      stops: [0.0, 0.45],
+                    ),
+                  ),
+                ),
+              ),
+
+              // ลายน้ำโลโก้ลอยขยับช้าๆ บนรูป — ทึบกว่าหน้าอื่นนิดหน่อย เพราะวางบนรูปถ่าย
+              if (!isLoadingMember)
+                Positioned(
+                  top: -context.screenWidth * 0.06,
+                  right: -context.screenWidth * 0.32,
+                  child: LogoWatermark(
+                    size: context.screenWidth * 1.15,
+                    opacity: 0.18,
+                    asset: 'assets/logo/logo_re.png',
+                  ),
+                ),
+
+              if (isLoadingMember)
+                // ⚠️ คลุมพื้นหลังด้วยโลโก้แบบ SplashLoadingView (ไม่ใช้ตรงๆ เพราะซ้อน Scaffold)
+                const ColoredBox(
+                  color: Colors.white,
+                  child: Center(
+                    child: LogoLoadingIndicator(
+                      size: 72,
+                      logoAsset: 'assets/logo/logo_tran.png',
+                    ),
+                  ),
+                )
+              else
+                Column(
+                  children: [
+                    Expanded(
+                      child: SafeArea(
                         bottom: false,
                         child: Padding(
                           padding: const EdgeInsets.all(24),
@@ -171,55 +189,58 @@ class _IntroState extends State<Intro> {
                           ),
                         ),
                       ),
-                    ],
-                  ],
-                ),
-              ),
-              if (!isLoadingMember)
-                ColoredBox(
-                  color: Colors.white,
-                  child: SafeArea(
-                    top: false,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 24,
-                        vertical: 24,
+                    ),
+
+                    // แผ่นขาวมุมโค้งด้านล่าง — แบบเดียวกับแผ่นคีย์แพดหน้า PIN
+                    Container(
+                      width: double.infinity,
+                      decoration: const BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.vertical(
+                          top: Radius.circular(28),
+                        ),
                       ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        spacing: 12,
-                        children: [
-                          const _Taglines(),
-                          const Gap(16),
-                          FilledButton(
-                            onPressed: _opening ? null : _onPressed,
-                            child: _opening
-                                ? const SizedBox.square(
-                                    dimension: 22,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                      color: Colors.white,
-                                    ),
-                                  )
-                                : Text(
-                                    hasSession
-                                        ? 'เข้าใช้งาน'
-                                        : 'เริ่มต้นใช้งาน',
-                                  ),
-                          ),
-                          Center(
-                            child: Text(
-                              'สหกรณ์ อัล-อามีนสตูล',
-                              style: AppTextStyles.s16.copyWith(
-                                fontWeight: FontWeight.w500,
-                                color: AppColors.textPrimary,
+                      child: SafeArea(
+                        top: false,
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            spacing: 12,
+                            children: [
+                              const _Taglines(),
+                              const Gap(16),
+                              FilledButton(
+                                onPressed: _opening ? null : _onPressed,
+                                child: _opening
+                                    ? const SizedBox.square(
+                                        dimension: 22,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                          color: Colors.white,
+                                        ),
+                                      )
+                                    : Text(
+                                        hasSession
+                                            ? 'เข้าใช้งาน'
+                                            : 'เริ่มต้นใช้งาน',
+                                      ),
                               ),
-                            ),
+                              Center(
+                                child: Text(
+                                  'สหกรณ์ อัล-อามีนสตูล',
+                                  style: AppTextStyles.s16.copyWith(
+                                    fontWeight: FontWeight.w500,
+                                    color: AppColors.textPrimary,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
-                        ],
+                        ),
                       ),
                     ),
-                  ),
+                  ],
                 ),
             ],
           ),
@@ -250,7 +271,8 @@ class _IntroState extends State<Intro> {
   }
 }
 
-/// ข้อความ 3 บรรทัดเหนือปุ่ม — admin intranet แก้ได้ต่อรูปพื้นหลัง (tagline_1..3)
+/// ข้อความเหนือปุ่ม — บรรทัดแรกเป็นหัวใหญ่ บรรทัดที่เหลือต่อกันเป็นคำโปรยตัวเล็ก
+/// admin intranet แก้ได้ต่อรูปพื้นหลัง (tagline_1..3)
 /// ระหว่างโหลด/โหลดไม่สำเร็จ ใช้ข้อความเดิมที่เคย hardcode ไว้ กันพื้นที่ว่าง
 class _Taglines extends StatelessWidget {
   const _Taglines();
@@ -270,20 +292,32 @@ class _Taglines extends StatelessWidget {
             : _defaults;
         if (lines.isEmpty) return const SizedBox.shrink();
 
+        final subtitle = lines.skip(1).join(' ');
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: 12,
           children: [
-            for (final line in lines)
+            Text(
+              lines.first,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: AppTextStyles.s24.copyWith(
+                color: AppColors.primary,
+                fontWeight: FontWeight.w700,
+                height: 1.3,
+              ),
+            ),
+            if (subtitle.isNotEmpty) ...[
+              const Gap(6),
               Text(
-                line,
-                maxLines: 1,
+                subtitle,
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: AppTextStyles.s22.copyWith(
-                  color: AppColors.textPrimary,
-                  fontWeight: FontWeight.w600,
+                style: AppTextStyles.s14.copyWith(
+                  color: AppColors.textSecondary,
+                  height: 1.5,
                 ),
               ),
+            ],
           ],
         );
       },

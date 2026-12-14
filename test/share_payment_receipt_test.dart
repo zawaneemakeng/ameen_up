@@ -28,7 +28,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('สหกรณ์ออมทรัพย์ อัล-อะมีน จำกัด'), findsOneWidget);
+    expect(find.text('สหกรณ์ อัล-อามีนสตูล จำกัด'), findsOneWidget);
     expect(find.text('ใบเสร็จรับเงิน (อย่างย่อ)'), findsOneWidget);
     expect(find.text('SL-2569-004821'), findsOneWidget);
     expect(find.text('12 หุ้น'), findsOneWidget);
