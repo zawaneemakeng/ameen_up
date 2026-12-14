@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1738080035",
+    "project_id": "ameenx-app",
+    "storage_bucket": "ameenx-app.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1738080035:android:0efe65aa407a6f0f4a1696",
+        "android_client_info": {
+          "package_name": "com.ameennakhon.ameenxapp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD6wnIcpOMYMCQuSuR5juTdwI6aJrb83Pw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

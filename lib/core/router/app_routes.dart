@@ -1,0 +1,47 @@
+abstract class AppRoutes {
+  static const splash = '/';
+  static const verifyIdentity = '/verify-identity';
+  static const memberIdEntry = '/member-id-entry';
+  static const birthPhoneEntry = '/birth-phone-entry';
+  static const idCardPhoto = '/id-card-photo';
+  static const otpEntry = '/otp-entry';
+  static const setPin = '/set-pin';
+  static const confirmPin = '/set-pin/confirm';
+  static const home = '/home';
+  static const pinEntry = '/pin-entry';
+  static const sensitiveMenuTest = '/sensitive-menu-test';
+  static const welcome = '/welcome';
+  static const memberDetail = '/member-detail';
+  static const savingAccount = '/saving-account';
+  static const sharePayment = '/share-payment';
+  static const transfer = '/transfer';
+  static const payment = '/payment';
+  static const accountTransaction = '/nobook-transaction';
+  static const loanContact = '/loan-Contact';
+  static const memberShare = '/member-share';
+  static const yearlySummary = '/yearly-summary';
+  static const noti = '/notification';
+  static const recentActivityAll = '/recent-activity-all';
+  static const policyAcceptance = '/policy-acceptance';
+  // ข้อตกลงฉบับใหม่สำหรับสมาชิกที่ login อยู่แล้ว (คนละหน้ากับ policyAcceptance)
+  static const policyUpdate = '/policy-update';
+  static String newsDetail(String newsId) => '/news/$newsId';
+  static const forgotPinIdCard = '/forgot-pin/id-card';
+  static const forgotPinMemberId = '/forgot-pin/member-id';
+  static const forgotPinPhoto = '/forgot-pin/photo';
+  static const forgotPinOtp = '/forgot-pin/otp';
+  static const shareDividend = '/share-dividend';
+  static const loanCaculater = '/loan-caculater';
+  static const loanPromotion = '/loan-promotion';
+  static const taawun = '/taawun';
+  static const moreServices = '/more-services';
+  static const changePin = '/change-pin';
+  static const loanDetail = '/loan-detail';
+  static const contactUs = '/contact-us';
+  static const notificationSetting = '/notification-setting';
+  static const lineLink = '/line-link';
+  static const sharePaymentReceipt = '/share-payment-receipt';
+  static const loanPaymentReceipt = '/loan-payment-receipt';
+  static const welfare = '/welfare';
+  static const shareDividendHistory = '/share-dividend-history';
+}

@@ -1,0 +1,11 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- The INTERNET permission is required for development. Specifically,
+         the Flutter tool needs it to communicate with the running application
+         to allow setting breakpoints, to provide hot reload, etc.
+    -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+
+    <!-- ยิง API ตรงเข้า uvicorn บนเครื่อง dev ด้วย http:// ธรรมดา (Android 9+ บล็อกโดย default)
+         อยู่ในโฟลเดอร์ debug/ เท่านั้น — release build ไม่ถูกแตะ และไม่หลุดขึ้น production -->
+    <application android:usesCleartextTraffic="true" />
+</manifest>

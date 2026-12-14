@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>API_KEY</key>
+	<string>AIzaSyC3VqVGh86B5OSxPF4AysWwXBDN4Q8z48Q</string>
+	<key>GCM_SENDER_ID</key>
+	<string>1738080035</string>
+	<key>PLIST_VERSION</key>
+	<string>1</string>
+	<key>BUNDLE_ID</key>
+	<string>com.ameennakhon.ameenxapp</string>
+	<key>PROJECT_ID</key>
+	<string>ameenx-app</string>
+	<key>STORAGE_BUCKET</key>
+	<string>ameenx-app.firebasestorage.app</string>
+	<key>IS_ADS_ENABLED</key>
+	<false></false>
+	<key>IS_ANALYTICS_ENABLED</key>
+	<false></false>
+	<key>IS_APPINVITE_ENABLED</key>
+	<true></true>
+	<key>IS_GCM_ENABLED</key>
+	<true></true>
+	<key>IS_SIGNIN_ENABLED</key>
+	<true></true>
+	<key>GOOGLE_APP_ID</key>
+	<string>1:1738080035:ios:0d101e3bceb213ad4a1696</string>
+</dict>
+</plist>
