@@ -287,10 +287,11 @@ class _Taglines extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<HomeBackgroundCubit, HomeBackgroundState>(
       builder: (context, state) {
-        final lines = state is HomeBackgroundLoaded
+        // admin ไม่ได้กรอก tagline (ว่างทั้งหมด) -> ใช้ข้อความ default แทน ไม่ให้พื้นที่หายไป
+        final fromServer = state is HomeBackgroundLoaded
             ? state.image.taglines
-            : _defaults;
-        if (lines.isEmpty) return const SizedBox.shrink();
+            : const <String>[];
+        final lines = fromServer.isNotEmpty ? fromServer : _defaults;
 
         final subtitle = lines.skip(1).join(' ');
         return Column(
